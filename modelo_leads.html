@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leads de Cianorte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* Paleta: neutros frios com um verde-azulado como cor de destaque.
+     Layout: cabeçalho, legenda, resumo, filtros e uma grade de cartões. */
+  :root {
+    --fundo: #f4f6f8;
+    --superficie: #ffffff;
+    --texto: #1c2430;
+    --secundario: #5b6578;
+    --destaque: #0f6e6a;
+    --borda: #dfe4ea;
+    --ativo: #17703a; --ativo-fundo: #e5f4ea;
+    --inativo: #5b6578; --inativo-fundo: #eceff3;
+    --semig: #8a5a00; --semig-fundo: #fbf0d9;
+    --serif: "Source Serif 4", Georgia, serif;
+    --sans: "Source Sans 3", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fundo: #12161c;
+      --superficie: #1a2029;
+      --texto: #e8ecf1;
+      --secundario: #9aa5b6;
+      --destaque: #4fc3bd;
+      --borda: #2a3340;
+      --ativo: #6fd39a; --ativo-fundo: #173224;
+      --inativo: #aab3c2; --inativo-fundo: #262e3a;
+      --semig: #e7b85c; --semig-fundo: #3a2e16;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fundo: #12161c;
+    --superficie: #1a2029;
+    --texto: #e8ecf1;
+    --secundario: #9aa5b6;
+    --destaque: #4fc3bd;
+    --borda: #2a3340;
+    --ativo: #6fd39a; --ativo-fundo: #173224;
+    --inativo: #aab3c2; --inativo-fundo: #262e3a;
+    --semig: #e7b85c; --semig-fundo: #3a2e16;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font: 400 16px/1.5 var(--sans);
+  }
+  .pagina { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+  a { color: var(--destaque); }
+  :focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+
+  header h1 {
+    font: 700 32px/1.15 var(--serif);
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+  header p { margin: 0; color: var(--secundario); max-width: 70ch; }
+
+  .bloco {
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+  .bloco h2 { font: 700 18px/1.3 var(--sans); margin: 0 0 12px; }
+
+  .legenda {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .legenda div { display: flex; flex-direction: column; gap: 6px; }
+  .legenda p { margin: 0; color: var(--secundario); font-size: 15px; }
+
+  .resumo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .resumo button {
+    all: unset;
+    cursor: pointer;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .resumo button[aria-pressed="true"] { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque) inset; }
+  .resumo strong { display: block; font: 700 26px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+  .resumo span { color: var(--secundario); font-size: 14px; }
+
+  .pilula {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pilula.ativo { color: var(--ativo); background: var(--ativo-fundo); }
+  .pilula.inativo { color: var(--inativo); background: var(--inativo-fundo); }
+  .pilula.semig { color: var(--semig); background: var(--semig-fundo); }
+  .pilula.novo { color: var(--destaque); background: transparent; border: 1px solid var(--destaque); }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+    margin-top: 28px;
+  }
+  .campo { display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px; }
+  .campo label { font-size: 13px; color: var(--secundario); font-weight: 600; }
+  .campo input, .campo select {
+    font: inherit;
+    padding: 9px 10px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--superficie);
+    color: var(--texto);
+  }
+  .contagem { color: var(--secundario); font-size: 14px; margin: 14px 0 0; font-variant-numeric: tabular-nums; }
+
+  .grade {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .cartao {
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cartao h3 { margin: 0; font: 700 18px/1.25 var(--serif); text-wrap: balance; }
+  .meta { color: var(--secundario); font-size: 14px; margin: 0; }
+  .linha { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .detalhe { margin: 0; font-size: 14px; }
+  .detalhe dt { color: var(--secundario); font-size: 13px; }
+  .detalhe dd { margin: 0 0 6px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .btn {
+    display: inline-block;
+    text-decoration: none;
+    border: 1px solid var(--destaque);
+    color: var(--destaque);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .btn.primario { background: var(--destaque); color: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .btn.primario { color: #0c1216; }
+  }
+  :root[data-theme="dark"] .btn.primario { color: #0c1216; }
+
+  .vazio { display: none; text-align: center; color: var(--secundario); padding: 40px 0; }
+  .vazio button {
+    margin-top: 10px;
+    font: inherit;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--destaque);
+    background: transparent;
+    color: var(--destaque);
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    .pagina { padding: 24px 16px 48px; }
+    header h1 { font-size: 26px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+
+  <header>
+    <h1>Leads de Cianorte</h1>
+    <p>Negócios da cidade com nota 4 ou mais, até 30 avaliações no Google e sem site próprio. Atualizado em __ATUALIZADO__.</p>
+  </header>
+
+  <section class="bloco" aria-labelledby="titulo-legenda">
+    <h2 id="titulo-legenda">Como ler a lista</h2>
+    <div class="legenda">
+      <div>
+        <span class="pilula ativo">Ativo no Instagram</span>
+        <p>Postou no feed em 2026. Provavelmente está em funcionamento e responde a contato.</p>
+      </div>
+      <div>
+        <span class="pilula inativo">Inativo no Instagram</span>
+        <p>Último post em 2025 ou antes. Continua na lista, mas pode não estar funcionando.</p>
+      </div>
+      <div>
+        <span class="pilula semig">Sem Instagram encontrado</span>
+        <p>Não achamos um perfil de Instagram da empresa. Isso não quer dizer que ela esteja fechada.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="resumo" role="group" aria-label="Filtrar por status">
+    <button type="button" data-status="" aria-pressed="true"><strong id="n-total">0</strong><span>Todos os leads</span></button>
+    <button type="button" data-status="ativo (2026)" aria-pressed="false"><strong id="n-ativo">0</strong><span>Ativos no Instagram</span></button>
+    <button type="button" data-status="inativo (2025 ou antes)" aria-pressed="false"><strong id="n-inativo">0</strong><span>Inativos no Instagram</span></button>
+    <button type="button" data-status="nao encontrado" aria-pressed="false"><strong id="n-semig">0</strong><span>Sem Instagram achado</span></button>
+  </div>
+
+  <div class="filtros">
+    <div class="campo">
+      <label for="busca">Buscar por nome ou endereço</label>
+      <input id="busca" type="search" placeholder="Ex.: barbearia, Zona 1, Brasil...">
+    </div>
+    <div class="campo">
+      <label for="cat">Categoria</label>
+      <select id="cat"><option value="">Todas</option></select>
+    </div>
+    <div class="campo">
+      <label for="ordem">Ordenar por</label>
+      <select id="ordem">
+        <option value="nota">Melhor nota</option>
+        <option value="avaliacoes">Menos avaliações</option>
+        <option value="ultimo">Post mais recente</option>
+        <option value="nome">Nome (A a Z)</option>
+      </select>
+    </div>
+  </div>
+  <p class="contagem" id="contagem" aria-live="polite"></p>
+
+  <ul class="grade" id="lista"></ul>
+  <div class="vazio" id="vazio">
+    Nenhum lead com esses filtros.
+    <div><button type="button" id="limpar">Limpar filtros</button></div>
+  </div>
+
+</div>
+
+<script>
+const leads = __DADOS__;
+
+const $ = id => document.getElementById(id);
+const busca = $('busca'), cat = $('cat'), ordem = $('ordem'), lista = $('lista'), contagem = $('contagem'), vazio = $('vazio');
+let statusAtual = '';
+
+const STATUS = {
+  'ativo (2026)': { rotulo: 'Ativo no Instagram', classe: 'ativo' },
+  'inativo (2025 ou antes)': { rotulo: 'Inativo no Instagram', classe: 'inativo' },
+  'nao encontrado': { rotulo: 'Sem Instagram achado', classe: 'semig' },
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function statusDe(l) {
+  return STATUS[l.ig_status] || { rotulo: 'Instagram não verificado', classe: 'semig' };
+}
+function dataBr(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : (s || '');
+}
+function dataNum(s) {
+  let m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s || '');
+  if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1]);
+  m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : 0;
+}
+function nota(n) {
+  return n == null ? '–' : Number(n).toFixed(1).replace('.', ',');
+}
+function plural(n, um, varios) {
+  return `${n} ${n === 1 ? um : varios}`;
+}
+
+function cartao(l) {
+  const st = statusDe(l);
+  const handle = l.ig_usuario ? l.ig_usuario.replace('@', '') : '';
+  const perfil = handle
+    ? `<a href="https://www.instagram.com/${esc(handle)}" target="_blank" rel="noopener">@${esc(handle)}</a>`
+    : 'Nenhum perfil encontrado';
+  const ultimo = l.ig_ultimo_post ? dataBr(l.ig_ultimo_post) : '–';
+  const digitos = (l.telefone || '').replace(/\D/g, '');
+  const whats = digitos.length >= 10
+    ? `<a class="btn primario" href="https://wa.me/55${digitos}" target="_blank" rel="noopener">Chamar no WhatsApp</a>`
+    : '';
+  const site = !l.site ? 'Sem site' : (l.so_redes ? 'Só redes sociais' : 'Tem site próprio');
+  const novo = l.novo ? '<span class="pilula novo" title="Apareceu na última busca">Novo</span>' : '';
+  return `<li class="cartao">
+    <div class="linha">${novo}<span class="pilula ${st.classe}">${esc(st.rotulo)}</span></div>
+    <h3>${esc(l.nome)}</h3>
+    <p class="meta">${esc(l.categoria)} · ★ ${nota(l.nota)} · ${plural(l.avaliacoes ?? 0, 'avaliação', 'avaliações')}</p>
+    <dl class="detalhe">
+      <dt>Instagram</dt><dd>${perfil}</dd>
+      <dt>Último post</dt><dd>${esc(ultimo)}</dd>
+      <dt>Site</dt><dd>${esc(site)}</dd>
+      <dt>Endereço</dt><dd>${esc(l.endereco) || '–'}</dd>
+      <dt>Telefone</dt><dd>${esc(l.telefone) || '–'}</dd>
+    </dl>
+    <div class="acoes">
+      ${whats}
+      <a class="btn" href="${esc(l.maps)}" target="_blank" rel="noopener">Ver no Google Maps</a>
+    </div>
+  </li>`;
+}
+
+function filtrados() {
+  const termo = busca.value.trim().toLowerCase();
+  const criterio = {
+    nota: (a, b) => (b.nota ?? 0) - (a.nota ?? 0) || (a.avaliacoes ?? 0) - (b.avaliacoes ?? 0),
+    avaliacoes: (a, b) => (a.avaliacoes ?? 0) - (b.avaliacoes ?? 0),
+    ultimo: (a, b) => dataNum(b.ig_ultimo_post) - dataNum(a.ig_ultimo_post),
+    nome: (a, b) => a.nome.localeCompare(b.nome, 'pt-BR'),
+  }[ordem.value];
+  return leads
+    .filter(l => !cat.value || l.categoria === cat.value)
+    .filter(l => !statusAtual || l.ig_status === statusAtual)
+    .filter(l => !termo || (l.nome + ' ' + (l.endereco || '')).toLowerCase().includes(termo))
+    .sort(criterio);
+}
+
+function render() {
+  const lista_ = filtrados();
+  lista.innerHTML = lista_.map(cartao).join('');
+  contagem.textContent = `Mostrando ${lista_.length} de ${leads.length} leads`;
+  vazio.style.display = lista_.length ? 'none' : 'block';
+  document.querySelectorAll('.resumo button').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.status === statusAtual));
+  });
+}
+
+function contar() {
+  const cont = s => leads.filter(l => l.ig_status === s).length;
+  $('n-total').textContent = leads.length;
+  $('n-ativo').textContent = cont('ativo (2026)');
+  $('n-inativo').textContent = cont('inativo (2025 ou antes)');
+  $('n-semig').textContent = cont('nao encontrado');
+}
+
+[...new Set(leads.map(l => l.categoria))].sort().forEach(c => cat.add(new Option(c, c)));
+document.querySelectorAll('.resumo button').forEach(b => b.addEventListener('click', () => {
+  statusAtual = b.dataset.status;
+  render();
+}));
+busca.addEventListener('input', render);
+cat.addEventListener('change', render);
+ordem.addEventListener('change', render);
+$('limpar').addEventListener('click', () => {
+  busca.value = '';
+  cat.value = '';
+  statusAtual = '';
+  render();
+});
+
+contar();
+render();
+</script>
+</body>
+</html>

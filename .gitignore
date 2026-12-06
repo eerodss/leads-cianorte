@@ -1,0 +1,11 @@
+# Chave da API do Google: nunca subir
+chave_api.txt
+
+# Banco local e arquivos intermediários
+leads.db
+muse_doc.txt
+muse_resp.json
+muse_status.json
+para_muse.txt
+_teste.py
+__pycache__/
