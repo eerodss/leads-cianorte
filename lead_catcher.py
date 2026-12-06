@@ -5,8 +5,7 @@ Busca negócios no Google Places (API nova), guarda tudo em leads.db e gera
 leads.html (página para abrir no navegador) + leads.csv (para Excel).
 
 Filtros padrão:
-  - nota >= 4.0
-  - até 30 avaliações
+  - sem limite de nota nem de avaliações (use --min-nota e --max-avaliacoes para limitar)
   - sem site próprio (site só de Instagram/Facebook/WhatsApp conta como "sem site")
 
 Chave da API: variável de ambiente GOOGLE_PLACES_API_KEY ou arquivo chave_api.txt
@@ -105,13 +104,13 @@ def e_rede_social(site):
     return bool(site) and any(r in site for r in REDES_SOCIAIS)
 
 
-def qualifica(lugar, min_nota, max_avaliacoes):
+def qualifica(lugar, min_nota=None, max_avaliacoes=None):
     if lugar.get("businessStatus", "OPERATIONAL") != "OPERATIONAL":
         return False
     nota = lugar.get("rating")
-    if nota is None or nota < min_nota:  # sem nota = sem avaliação, fica de fora
+    if min_nota is not None and (nota is None or nota < min_nota):  # sem nota não passa no filtro de nota
         return False
-    if lugar.get("userRatingCount", 0) > max_avaliacoes:
+    if max_avaliacoes is not None and lugar.get("userRatingCount", 0) > max_avaliacoes:
         return False
     site = lugar.get("websiteUri", "")
     return not site or e_rede_social(site)
@@ -192,8 +191,8 @@ def gerar_html(linhas, agora):
 def main():
     ap = argparse.ArgumentParser(description="Lead catcher: negócios com poucas avaliações e sem site.")
     ap.add_argument("--cidade", default="Cianorte, PR")
-    ap.add_argument("--min-nota", type=float, default=3.0, help="nota mínima (padrão 4.0)")
-    ap.add_argument("--max-avaliacoes", type=int, default=50, help="máximo de avaliações (padrão 50)")
+    ap.add_argument("--min-nota", type=float, default=None, help="nota mínima (sem limite se não informado)")
+    ap.add_argument("--max-avaliacoes", type=int, default=None, help="máximo de avaliações (sem limite se não informado)")
     args = ap.parse_args()
 
     chave = carregar_chave()
