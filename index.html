@@ -240,9 +240,12 @@
     <div class="campo">
       <label for="ordem">Ordenar por</label>
       <select id="ordem">
-        <option value="nota">Melhor nota</option>
-        <option value="avaliacoes">Menos avaliações</option>
-        <option value="ultimo">Post mais recente</option>
+        <option value="melhor-nota" selected>Melhor nota</option>
+        <option value="pior-nota">Pior nota</option>
+        <option value="mais-avaliacoes">Mais avaliações</option>
+        <option value="menos-avaliacoes">Menos avaliações</option>
+        <option value="melhor-ponderada">Melhor nota com peso das avaliações</option>
+        <option value="pior-ponderada">Pior nota com peso das avaliações</option>
         <option value="nome">Nome (A a Z)</option>
       </select>
     </div>
@@ -324,12 +327,33 @@ function cartao(l) {
   </li>`;
 }
 
+// Média bayesiana: a nota de quem tem poucas avaliações é puxada para a média geral,
+// então um lugar com 5 estrelas e 2 avaliações não ganha de um com 4,8 e 200.
+const MEDIA_GERAL = (() => {
+  const com = leads.filter(l => l.nota != null);
+  return com.reduce((s, l) => s + l.nota, 0) / (com.length || 1);
+})();
+const PESO = 10;
+function ponderada(l) {
+  if (l.nota == null) return null;
+  const v = l.avaliacoes ?? 0;
+  return (v / (v + PESO)) * l.nota + (PESO / (v + PESO)) * MEDIA_GERAL;
+}
+function cmpPonderada(a, b, melhorPrimeiro) {
+  const x = ponderada(a), y = ponderada(b);
+  if (x == null || y == null) return (x == null) - (y == null);  // sem nota fica no fim
+  return melhorPrimeiro ? y - x : x - y;
+}
+
 function filtrados() {
   const termo = busca.value.trim().toLowerCase();
   const criterio = {
-    nota: (a, b) => (b.nota ?? 0) - (a.nota ?? 0) || (a.avaliacoes ?? 0) - (b.avaliacoes ?? 0),
-    avaliacoes: (a, b) => (a.avaliacoes ?? 0) - (b.avaliacoes ?? 0),
-    ultimo: (a, b) => dataNum(b.ig_ultimo_post) - dataNum(a.ig_ultimo_post),
+    'melhor-nota': (a, b) => (a.nota == null) - (b.nota == null) || (b.nota - a.nota) || (b.avaliacoes - a.avaliacoes),
+    'pior-nota': (a, b) => (a.nota == null) - (b.nota == null) || (a.nota - b.nota) || (a.avaliacoes - b.avaliacoes),
+    'mais-avaliacoes': (a, b) => (b.avaliacoes ?? 0) - (a.avaliacoes ?? 0),
+    'menos-avaliacoes': (a, b) => (a.avaliacoes ?? 0) - (b.avaliacoes ?? 0),
+    'melhor-ponderada': (a, b) => cmpPonderada(a, b, true),
+    'pior-ponderada': (a, b) => cmpPonderada(a, b, false),
     nome: (a, b) => a.nome.localeCompare(b.nome, 'pt-BR'),
   }[ordem.value];
   return leads
